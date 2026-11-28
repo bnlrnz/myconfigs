@@ -44,6 +44,12 @@ function y
 	command rm -f -- "$tmp"
 end
 
+function hermes --wraps hermes
+    set -lx SHELL /run/current-system/sw/bin/bash
+    set -lx BASH /run/current-system/sw/bin/bash
+    command hermes $argv
+end
+
 # Hermes Agent — ensure ~/.local/bin is on PATH
 fish_add_path "$HOME/.local/bin"
 
