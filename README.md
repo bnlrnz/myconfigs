@@ -8,10 +8,21 @@ app there before committing its config.
 ## Install
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/bnlrnz/myconfigs/main/myconfigs/bootstrap.sh)"
+curl -fsSL https://raw.githubusercontent.com/bnlrnz/myconfigs/main/myconfigs/bootstrap.sh | sh
 ```
 
-Or clone manually:
+That clones the repo into `~/.config/myconfigs` without checking anything out,
+points `core.worktree` at `~/.config`, and checks out the tracked files there.
+It is safe to re-run. If an existing file would be overwritten, it stops and
+leaves everything untouched.
+
+To read it before running:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/bnlrnz/myconfigs/main/myconfigs/bootstrap.sh | less
+```
+
+Or clone manually with `--no-checkout`:
 
 ```sh
 git clone --no-checkout git@github.com:bnlrnz/myconfigs.git ~/.config/myconfigs
@@ -20,9 +31,11 @@ git -C ~/.config/myconfigs checkout main
 ```
 
 `--no-checkout` matters: without it, files are checked out into
-`~/.config/myconfigs` instead of `~/.config`. `core.worktree` is local repo
-config and is not cloned, which is why `bootstrap.sh` exists. The script is
-safe to re-run and refuses to overwrite existing untracked files.
+`~/.config/myconfigs` instead of `~/.config`, and the repo reports every
+tracked file as deleted. Don't fix that up after the fact; delete
+`~/.config/myconfigs` and install again. `core.worktree` is local repo config
+and is not cloned, which is why `bootstrap.sh` exists. The script detects the
+wrong-clone layout and tells you to reinstall rather than pretending it worked.
 
 ## Everyday use
 

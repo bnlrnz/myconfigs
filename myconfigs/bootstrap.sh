@@ -1,20 +1,43 @@
 #!/bin/sh
-# Install or repair this dotfiles checkout.
+# Install this dotfiles repo in place under ~/.config.
 #
-# The repository lives in ~/.config/myconfigs, but its worktree is ~/.config,
-# so tracked files are checked out in place. core.worktree is local repo
-# config and is NOT cloned, which is why this script exists.
+# The repo lives at ~/.config/myconfigs, but its worktree is ~/.config, so
+# tracked files are checked out where applications expect them.
+# core.worktree is local repo config and is not cloned, hence this script.
 #
 # Usage:
-#   sh bootstrap.sh
+#   curl -fsSL https://raw.githubusercontent.com/bnlrnz/myconfigs/main/myconfigs/bootstrap.sh | sh
 #   REPO_URL=git@github.com:you/dotfiles.git CONFIG_DIR=/path/to/.config sh bootstrap.sh
 set -eu
 
 REPO_URL=${REPO_URL:-git@github.com:bnlrnz/myconfigs.git}
+RAW_URL=${RAW_URL:-https://raw.githubusercontent.com/bnlrnz/myconfigs/main/myconfigs/bootstrap.sh}
 CONFIG_DIR=${CONFIG_DIR:-$HOME/.config}
 REPO_DIR=$CONFIG_DIR/myconfigs
 
+if [ -e "$REPO_DIR" ] && [ ! -e "$REPO_DIR/.git" ]; then
+	echo "$REPO_DIR exists but is not a git repository; move it aside first." >&2
+	exit 1
+fi
+
 if [ -e "$REPO_DIR/.git" ]; then
+	# A plain `git clone` checks tracked files out into REPO_DIR. Detect that
+	# layout before touching the worktree: tracked top-level entries (except
+	# myconfigs/, which is this repo's own directory) sitting in REPO_DIR.
+	for path in $(git -C "$REPO_DIR" ls-tree --name-only --full-tree HEAD); do
+		[ "$path" = myconfigs ] && continue
+		if [ -e "$REPO_DIR/$path" ]; then
+			cat >&2 <<EOF
+$REPO_DIR was cloned without --no-checkout, so the files were checked out
+in the wrong place. Delete it and install again with:
+
+  rm -rf "$REPO_DIR"
+  curl -fsSL $RAW_URL | sh
+EOF
+			exit 1
+		fi
+	done
+
 	git -C "$REPO_DIR" config core.worktree "$CONFIG_DIR"
 	echo "Repository already present at $REPO_DIR"
 	echo "Worktree set to $CONFIG_DIR"
@@ -22,8 +45,10 @@ if [ -e "$REPO_DIR/.git" ]; then
 	exit 0
 fi
 
-# --no-checkout is required: without it, git would populate REPO_DIR instead
-# of CONFIG_DIR because core.worktree is not set yet.
+mkdir -p "$CONFIG_DIR"
+
+# --no-checkout is required: without it, git populates REPO_DIR instead of
+# CONFIG_DIR because core.worktree is not set until after the clone.
 git clone --no-checkout "$REPO_URL" "$REPO_DIR"
 git -C "$REPO_DIR" config core.worktree "$CONFIG_DIR"
 
