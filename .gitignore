@@ -6,12 +6,15 @@
 !feh/**
 !fish/
 !fish/**
+# generated state, not config
+fish/fish_variables
+fish/conf.d/fish_frozen_key_bindings.fish
+fish/conf.d/fish_frozen_theme.fish
 !i3/
 !i3/**
 !hypr/
 !hypr/**
 hypr/monitors.conf
-../hypr/monitors.conf
 !kitty/
 !kitty/**
 !noctalia/
