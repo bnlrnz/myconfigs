@@ -57,6 +57,7 @@ fish_add_path "$HOME/.local/bin"
 set -gx PATH $PATH /home/ben/.lmstudio/bin
 # End of LM Studio CLI section
 
+bind ctrl-backspace backward-kill-path-component
 
 # opencode
 fish_add_path /home/ben/.opencode/bin
