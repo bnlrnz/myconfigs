@@ -66,26 +66,24 @@ local function handle_lid_close()
 	local monitors = hl.get_monitors()
 
 	if #monitors > 1 then
-		hl.dispatch("monitor", "eDP-1, disable")
+		hl.monitor({
+			output = "eDP-1",
+			disabled = true,
+		})
 	else
 		hl.exec_cmd("noctalia msg session lock-and-suspend")
 	end
 end
 
 local function handle_lid_open()
-	hl.dispatch("monitor", "eDP-1, preferred, auto, 1")
+	hl.monitor({
+		output = "eDP-1",
+		mode = "preferred",
+		position = "auto",
+		scale = 1,
+		disabled = false,
+	})
 end
-
--- LID behaviour
--- trigger when the switch is turning off
-hl.bind("switch:on:Lid Switch", handle_lid_close, { locked = true })
-hl.bind("switch:off:Lid Switch", handle_lid_open, { locked = true })
-
-hl.config({
-	xwayland = {
-		force_zero_scaling = true,
-	},
-})
 
 hl.env("GDK_SCALE", 1)
 
@@ -497,19 +495,19 @@ local env_var = require("env_var")
 
 -- special workspaces
 hl.animation({
-    leaf = "specialWorkspaceIn",
-    enabled = true,
-    speed = 4,
-    bezier = "default",
-    style = "slidevert -100%",
+	leaf = "specialWorkspaceIn",
+	enabled = true,
+	speed = 4,
+	bezier = "default",
+	style = "slidevert -100%",
 })
 
 hl.animation({
-    leaf = "specialWorkspaceOut",
-    enabled = true,
-    speed = 4,
-    bezier = "default",
-    style = "slidevert -100%",
+	leaf = "specialWorkspaceOut",
+	enabled = true,
+	speed = 4,
+	bezier = "default",
+	style = "slidevert -100%",
 })
 
 hl.bind(mainMod .. " + " .. "K", hl.dsp.workspace.toggle_special("keepass"))
@@ -529,24 +527,28 @@ hl.workspace_rule({
 })
 
 local workspace_programs = {
-    ["special:keepass"] = { "keepassxc" },
-    ["special:messengers"] = { "Telegram & signal-desktop & signal-desktop --user-data-dir='.config/Signal-Work'" },
+	["special:keepass"] = { "keepassxc" },
+	["special:messengers"] = { "Telegram & signal-desktop & signal-desktop --user-data-dir='.config/Signal-Work'" },
 }
 
 hl.on("workspace.created", function(ws)
-    if not ws.is_empty then return end
+	if not ws.is_empty then
+		return
+	end
 
-    local program = workspace_programs[ws.name]
-    if program == nil then return end
+	local program = workspace_programs[ws.name]
+	if program == nil then
+		return
+	end
 
-    local cmd, rules = table.unpack(program)
+	local cmd, rules = table.unpack(program)
 
-    -- If rules require targeting the workspace, apply window rules dynamically or let them open silent
-    if rules and rules.float then
-        -- handle window rules or pass correctly to execution
-    end
+	-- If rules require targeting the workspace, apply window rules dynamically or let them open silent
+	if rules and rules.float then
+		-- handle window rules or pass correctly to execution
+	end
 
-    os.execute(cmd .. " &")
+	os.execute(cmd .. " &")
 end)
 
 -- Autostart
